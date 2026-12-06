@@ -24,6 +24,7 @@ type Querier interface {
 	DeleteTask(ctx context.Context, arg DeleteTaskParams) error
 	GetNote(ctx context.Context, arg GetNoteParams) (Note, error)
 	GetScheduleById(ctx context.Context, arg GetScheduleByIdParams) (Schedule, error)
+	GetScheduleByTaskId(ctx context.Context, arg GetScheduleByTaskIdParams) (Schedule, error)
 	GetSession(ctx context.Context, id pgtype.UUID) (Session, error)
 	GetSubjectById(ctx context.Context, id int64) (Subject, error)
 	GetTask(ctx context.Context, arg GetTaskParams) (Task, error)

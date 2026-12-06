@@ -8,6 +8,11 @@ SELECT * FROM schedules
 WHERE id = $1 AND user_id = $2
 LIMIT 1;
 
+-- name: GetScheduleByTaskId :one
+SELECT * FROM schedules
+WHERE user_id = $1 AND task_id = $2
+LIMIT 1;
+
 -- name: ListScheduleByUserAndDateRange :many
 SELECT * FROM schedules
 WHERE user_id = $1 

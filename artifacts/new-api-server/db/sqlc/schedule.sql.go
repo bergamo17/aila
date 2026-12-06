@@ -105,6 +105,37 @@ func (q *Queries) GetScheduleById(ctx context.Context, arg GetScheduleByIdParams
 	return i, err
 }
 
+const getScheduleByTaskId = `-- name: GetScheduleByTaskId :one
+SELECT id, user_id, subject_id, task_id, title, event_date, reminder, is_completed, created_at, type, start_time, end_time FROM schedules
+WHERE user_id = $1 AND task_id = $2
+LIMIT 1
+`
+
+type GetScheduleByTaskIdParams struct {
+	UserID int64       `json:"user_id"`
+	TaskID pgtype.Int8 `json:"task_id"`
+}
+
+func (q *Queries) GetScheduleByTaskId(ctx context.Context, arg GetScheduleByTaskIdParams) (Schedule, error) {
+	row := q.db.QueryRow(ctx, getScheduleByTaskId, arg.UserID, arg.TaskID)
+	var i Schedule
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.SubjectID,
+		&i.TaskID,
+		&i.Title,
+		&i.EventDate,
+		&i.Reminder,
+		&i.IsCompleted,
+		&i.CreatedAt,
+		&i.Type,
+		&i.StartTime,
+		&i.EndTime,
+	)
+	return i, err
+}
+
 const listScheduleByDate = `-- name: ListScheduleByDate :many
 SELECT id, user_id, subject_id, task_id, title, event_date, reminder, is_completed, created_at, type, start_time, end_time FROM schedules
 WHERE user_id = $1 AND event_date = $2

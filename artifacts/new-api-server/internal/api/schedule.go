@@ -169,7 +169,7 @@ func (server *Server) createSchedule(ctx *gin.Context) {
 		EndTime:   endTime,
 	}
 
-	txArg := db.CreateScheduleTxParams{Schedule: arg}
+	txArg := db.CreateScheduleTaskTxParams{Schedule: &arg}
 
 	if req.TaskId == nil && (req.Type == "task" || req.Type == "exam") {
 		txArg.Task = &db.CreateTaskParams{
@@ -181,7 +181,7 @@ func (server *Server) createSchedule(ctx *gin.Context) {
 		}
 	}
 
-	res, err := server.store.CreateScheduleTx(ctx, txArg)
+	res, err := server.store.CreateScheduleTaskTx(ctx, txArg)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, errResponse(errors.New("Cannot create schedule")))
 		return
@@ -271,7 +271,7 @@ func (server *Server) deleteSchedule(ctx *gin.Context) {
 		UserID: user.ID,
 	}
 
-	txArg := db.DeleteScheduleTxParams{Schedule: args}
+	txArg := db.DeleteScheduleTaskTxParams{Schedule: args}
 
 	if schedule.TaskID.Valid && (schedule.Type == "task" || schedule.Type == "exam") {
 		txArg.Task = &db.DeleteTaskParams{
@@ -280,7 +280,7 @@ func (server *Server) deleteSchedule(ctx *gin.Context) {
 		}
 	}
 
-	err = server.store.DeleteScheduleTx(ctx, txArg)
+	err = server.store.DeleteScheduleTaskTx(ctx, txArg)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, errResponse(err))
 		return

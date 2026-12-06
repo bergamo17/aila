@@ -9,11 +9,12 @@ import (
 
 type Store interface {
 	Querier
-	CreateScheduleTx(ctx context.Context, arg CreateScheduleTxParams) (ScheduleTxResult, error)
-	DeleteScheduleTx(ctx context.Context, arg DeleteScheduleTxParams) error
+	CreateScheduleTaskTx(ctx context.Context, arg CreateScheduleTaskTxParams) (ScheduleTxResult, error)
+	DeleteScheduleTaskTx(ctx context.Context, arg DeleteScheduleTaskTxParams) error
 	UpdateScheduleStatusTx(ctx context.Context, arg UpdateScheduleStatusTxParams) (ScheduleTxResult, error)
-	CreateTaskTx(ctx context.Context, arg CreateTaskTxParams) (TaskTxResult, error)
+	// CreateTaskTx(ctx context.Context, arg CreateTaskTxParams) (TaskTxResult, error)
 	UpdateTaskStatusTx(ctx context.Context, arg UpdateTaskStatusTxParams) (TaskTxResult, error)
+	DeleteTaskScheduleTx(ctx context.Context, arg DeleteTaskScheduleTxParams) error
 }
 
 type SQLStore struct {

@@ -108,7 +108,7 @@ func (server *Server) createTask(ctx *gin.Context) {
 		arg.Deadline = pgtype.Timestamptz{Time: *req.Deadline, Valid: true}
 	}
 
-	txArg := db.CreateTaskTxParams{Task: arg}
+	txArg := db.CreateScheduleTaskTxParams{Task: &arg}
 
 	if arg.Deadline.Valid {
 		wib := time.FixedZone("WIB", 7*60*60)
@@ -122,7 +122,7 @@ func (server *Server) createTask(ctx *gin.Context) {
 		}
 	}
 
-	task, err := server.store.CreateTaskTx(ctx, txArg)
+	task, err := server.store.CreateScheduleTaskTx(ctx, txArg)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, errResponse(err))
 		return
@@ -130,7 +130,7 @@ func (server *Server) createTask(ctx *gin.Context) {
 
 	txArg.Schedule.TaskID = task.Schedule.TaskID
 
-	ctx.JSON(http.StatusOK, formatedTaskResponse(task.Task))
+	ctx.JSON(http.StatusOK, formatedTaskResponse(*task.Task))
 }
 
 func (server *Server) getTask(ctx *gin.Context) {
@@ -390,15 +390,36 @@ func (server *Server) deleteTask(ctx *gin.Context) {
 		return
 	}
 
+	schedule, err := server.store.GetScheduleByTaskId(ctx, db.GetScheduleByTaskIdParams{
+		UserID: user.ID,
+		TaskID: pgtype.Int8{Int64: uri.ID, Valid: true},
+	})
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			ctx.JSON(http.StatusNotFound, errResponse(err))
+			return
+		}
+		ctx.JSON(http.StatusInternalServerError, errResponse(err))
+	}
+
 	arg := db.DeleteTaskParams{
 		ID:     uri.ID,
 		UserID: user.ID,
 	}
 
-	err = server.store.DeleteTask(ctx, arg)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, errResponse(err))
-		return
+	txArg := db.DeleteTaskScheduleTxParams{Task: arg}
+
+	if schedule.TaskID.Valid {
+		txArg.Schedule = &db.DeleteScheduleParams{
+			ID:     schedule.ID,
+			UserID: user.ID,
+		}
+
+		err = server.store.DeleteTaskScheduleTx(ctx, txArg)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, errResponse(err))
+			return
+		}
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Task berhasil dihapus"})
